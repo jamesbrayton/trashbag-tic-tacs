@@ -34,7 +34,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
-header { grid-column: 1 / -1; }
+header, footer { grid-column: 1 / -1; }
+footer { text-align: center; }
+footer a { display: inline-block; padding: 10px 14px; color: var(--ink); }
 h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; letter-spacing: -.02em; }
 h2 { margin: 0; font-size: 1.05rem; }
 header p, .hint, .note { color: var(--muted); margin: 4px 0 0; }
@@ -230,6 +232,8 @@ th:first-child, td:first-child { text-align: left; }
       </details>
     </section>
   </div>
+
+  <footer><a href="https://github.com/jamesbrayton/trashbag-tic-tacs">View the source code on GitHub</a></footer>
 </main>
 
 <script src="sim.js"></script>

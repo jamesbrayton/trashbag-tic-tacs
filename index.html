@@ -17,93 +17,148 @@
 } }
 </script>
 <style>
+/* Direction: a deadpan kitchen-counter experiment. Cool greys and deep green; orange marks the result that happens most. */
+@font-face { font-family: "Bricolage Grotesque"; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.2/files/bricolage-grotesque-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Geist; src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.1/files/geist-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
   color-scheme: light dark;
-  --page: #f3f6f4;
+  --page: #f5f6f7;
   --surface: #ffffff;
-  --ink: #191919;
-  --muted: #5f6664;
-  --line: #dbe2df;
-  --series: #257de0;
+  --raised: #eceef0;
+  --ink: #16191c;
+  --soft: #4b5358;
+  --muted: #646c72;
+  --line: rgb(22 25 28 / .1);
+  --control: #868e94;
+  --bar: #8b949b;
+  --peak: #e0660f;
   --action: #12604f;
   --stage: #17594b;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --ease: 160ms cubic-bezier(.22, 1, .36, 1);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --page: #101413; --surface: #191d1c; --ink: #efefef; --muted: #a0a8a5; --line: #303735; --series: #338ced; }
+  :root { --page: #131516; --surface: #191b1d; --raised: #24282a; --ink: #ececee; --soft: #a6acb0; --muted: #8d949a; --line: rgb(236 236 238 / .1); --control: #6d757b; --bar: #6d757b; --peak: #f58a3c; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/24px Geist, system-ui, sans-serif; }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--control); }
+a:hover { text-decoration-color: currentColor; }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 500; }
+h1 { font-size: 36px; line-height: 40px; }
+h2 { font-size: 20px; line-height: 24px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+main { max-width: 1440px; margin: 0 auto; padding: 32px 32px 48px; display: grid; gap: 32px; grid-template-columns: 272px minmax(0, 1fr); align-items: start; }
 header, footer { grid-column: 1 / -1; }
-footer { text-align: center; }
-footer a { display: inline-block; padding: 10px 14px; color: var(--ink); }
-h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; letter-spacing: -.02em; }
-h2 { margin: 0; font-size: 1.05rem; }
-header p, .hint, .note { color: var(--muted); margin: 4px 0 0; }
-.hint, .note { font-size: .85rem; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-#results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-form { display: grid; gap: 16px; }
-label { font-weight: 600; font-size: .92rem; display: block; }
-.pair { display: grid; grid-template-columns: 1fr 88px; gap: 8px; margin-top: 4px; }
-input, select { font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 6px 10px; color: var(--ink); background: var(--page); border: 1px solid var(--muted); border-radius: 8px; }
-button { font: inherit; font-weight: 600; min-height: 44px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--muted); background: var(--surface); color: var(--ink); cursor: pointer; }
-button.primary { background: var(--action); border-color: var(--action); color: #fff; }
-:focus-visible { outline: 3px solid var(--series); outline-offset: 2px; }
-summary { cursor: pointer; font-weight: 600; font-size: .92rem; padding: 11px 0; }
-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-legend { font-weight: 600; font-size: .92rem; padding: 0; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-.two label { font-weight: 400; font-size: .85rem; }
-#jump { display: none; margin-top: 12px; }
-details > div { margin-top: 12px; }
-.tiles { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
-.tiles dt { color: var(--muted); font-size: .9rem; }
-.tiles dd { margin: 0; font-size: 2rem; white-space: nowrap; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
-#verdict { margin: 12px 0 0; }
-#stage { position: relative; height: min(62vh, 560px); height: min(62svh, 560px); min-height: min(360px, 70vh); touch-action: pan-y; background: var(--stage); border-radius: 12px; overflow: hidden; color: #fff; }
-#stage canvas { display: block; cursor: grab; }
-#hud { position: absolute; left: 18px; top: 14px; pointer-events: none; }
-#hudCount { font-size: 2rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
-#hudSub { font-size: .9rem; font-variant-numeric: tabular-nums; }
-#zoom { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
+header p { color: var(--soft); margin-top: 8px; }
 #notice:empty { margin: 0; }
+#jump { display: none; margin-top: 16px; }
+
+form { display: grid; gap: 20px; }
+label, legend, summary { font-size: 14px; line-height: 20px; font-weight: 500; }
+label { display: block; margin-bottom: 4px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 8px; }
+.pair, .two { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.pair { grid-template-columns: 1fr 88px; }
+.two label { font-size: 13px; font-weight: 400; color: var(--soft); }
+input, select { font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; width: 100%; min-height: 44px; padding: 8px 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 8px; }
+select { appearance: none; padding-right: 28px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23868e94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 8px center; }
+button { font: inherit; font-weight: 500; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--control); background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color var(--ease), transform var(--ease); }
+button:hover { background: var(--raised); }
+button:active { transform: scale(.98); }
+button.primary { background: var(--action); border-color: var(--action); color: #fff; }
+button.primary:hover { background: #0d4d3f; }
+.actions { display: grid; gap: 8px; }
+.prices { display: grid; gap: 20px; border-top: 1px solid var(--line); padding-top: 20px; }
+.hint, .note { font-size: 13px; line-height: 20px; color: var(--muted); }
+.hint { margin-top: 4px; }
+summary { cursor: pointer; padding: 12px 0; }
+form > details { margin: -12px 0; }
+details > div { display: grid; gap: 16px; padding-bottom: 8px; }
+
+#results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+#results:focus { outline: none; } /* scroll target, not a control */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.card h2 { margin-bottom: 16px; }
+#run { padding: 0; overflow: hidden; }
+.answer { padding: 24px; display: grid; gap: 16px; }
+.tiles { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 48px; margin: 0; }
+.tiles dt { font-size: 14px; line-height: 20px; color: var(--soft); }
+.tiles dd { margin: 4px 0 0; font-family: var(--display); font-size: 28px; line-height: 32px; font-weight: 500; white-space: nowrap; }
+.tiles #mean { font-size: 72px; line-height: 64px; letter-spacing: -.015em; }
+#verdict { color: var(--soft); }
+
+#stage { position: relative; height: min(62vh, 600px); height: min(62svh, 600px); min-height: min(360px, 70vh); touch-action: pan-y; background: var(--stage); overflow: hidden; color: #fff; }
+#stage canvas { display: block; cursor: grab; }
+#hud { position: absolute; left: 24px; top: 20px; pointer-events: none; }
+#hudCount { font-size: 28px; line-height: 32px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#hudSub { font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+#zoom { position: absolute; right: 16px; top: 16px; display: grid; gap: 8px; }
 #zoom[hidden] { display: none; }
+#zoom button { width: 44px; padding: 0; background: #0d3d33; border-color: #6fa597; color: #fff; font-size: 20px; }
+#zoom button:hover { background: #0a3029; }
 #zoom button:focus-visible { outline-color: #fff; }
-#zoom button { width: 44px; padding: 0; background: #0d3d33; border-color: #6fa597; color: #fff; font-size: 1.2rem; }
-.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.controls { padding: 16px 24px 24px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .bar input { width: 92px; }
-.bar label { display: flex; gap: 8px; align-items: center; }
-#outcome { margin: 10px 0 0; }
-#chart { position: relative; margin-top: 12px; }
-#chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
-#chart text { fill: var(--muted); font-size: 12px; }
-#chart svg { cursor: crosshair; }
-.mark { fill: var(--series); }
-#tip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; white-space: nowrap; background: var(--ink); color: var(--page); border-radius: 6px; padding: 4px 8px; font-size: .85rem; }
-.key { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; color: var(--muted); margin-top: 8px; }
-.key svg { width: 22px; height: 10px; vertical-align: middle; margin-right: 6px; }
+.bar label { display: flex; gap: 8px; align-items: center; margin: 0; }
+#ofRuns { color: var(--soft); margin-right: 8px; }
+#outcome { margin-top: 12px; }
+
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+#chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.mark { fill: var(--bar); }
+.peak { fill: var(--peak); }
+.tictac { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.rule { stroke: var(--ink); stroke-width: 2; }
+#tip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; white-space: nowrap; background: var(--ink); color: var(--page); border-radius: 8px; padding: 4px 8px; font-size: 13px; line-height: 20px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; line-height: 20px; color: var(--soft); margin: 12px 0 4px; }
+.key svg { width: 24px; height: 12px; vertical-align: -1px; margin-right: 8px; }
 .scroll { max-height: 280px; overflow: auto; }
 .wide { overflow-x: auto; }
-#results:focus { outline: none; } /* scroll target, not a control */
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
-th:first-child, td:first-child { text-align: left; }
-#cost th { font-weight: 600; }
-#cost thead th { color: var(--muted); font-weight: 400; }
-#cost small { display: block; color: var(--muted); font-weight: 400; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 0 8px 12px; border-bottom: 1px solid var(--line); font-weight: 400; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { color: var(--muted); }
+#cost { margin-bottom: 12px; }
+#cost small { display: block; font-size: 12px; line-height: 16px; color: var(--muted); }
+#cost td { color: var(--soft); }
+#cost td:last-child { color: var(--ink); font-weight: 500; }
 #cost td:nth-child(3) { white-space: nowrap; }
-@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); } #jump { display: block; } }
+.note + .note { margin-top: 4px; }
+
+footer { border-top: 1px solid var(--line); padding-top: 12px; }
+footer p { max-width: 68ch; color: var(--soft); }
+footer a { display: inline-block; padding: 10px 0; }
+
+/* Cost and chart sit side by side only when both keep their natural width. */
+@media (min-width: 1280px) {
+  #results { grid-template-columns: 5fr 6fr; }
+  #run { grid-column: 1 / -1; }
+}
+@media (max-width: 820px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 24px 16px 40px; gap: 24px; }
+  #jump { display: block; }
+}
 @media (max-width: 480px) {
-  main { padding: 16px 12px 40px; }
-  .card { padding: 14px; }
-  h1 { font-size: 1.5rem; }
-  .tiles { gap: 8px 24px; }
-  .tiles dd { font-size: 1.5rem; }
-  #hudCount { font-size: 1.5rem; }
-  #cost { font-size: .8rem; }
-  #cost th, #cost td { padding: 4px 3px; }
+  main { padding: 20px 12px 32px; }
+  h1 { font-size: 28px; line-height: 32px; }
+  .card, .answer { padding: 16px; }
+  .controls { padding: 16px; }
+  #results { gap: 16px; }
+  .tiles { gap: 12px 24px; }
+  .tiles dd { font-size: 20px; line-height: 24px; }
+  .tiles #mean { font-size: 56px; line-height: 52px; }
+  .tiles > div:first-child { flex-basis: 100%; }
+  #hud { left: 16px; top: 16px; }
+  #cost { font-size: 13px; }
+  #cost th, #cost td { padding-left: 4px; }
+  #cost th:first-child { padding-left: 0; }
 }
 </style>
 </head>
@@ -111,12 +166,12 @@ th:first-child, td:first-child { text-align: left; }
 <main>
   <header>
     <h1>How many tic-tacs fit in a trash bag?</h1>
-    <p>Pour until the bag is full or the plastic gives out, hundreds of times over.</p>
+    <p>Pour until the bag is full or the plastic gives out, hundreds of times over</p>
     <p id="notice" role="status"></p>
     <button type="button" id="jump">Go to results</button>
   </header>
 
-  <form id="form" class="card">
+  <form id="form">
     <div>
       <label for="volume">Bag volume</label>
       <div class="pair">
@@ -131,25 +186,30 @@ th:first-child, td:first-child { text-align: left; }
         <input id="strength" name="strength" type="number" inputmode="decimal" min="0.01" max="5000" step="any" value="30" required aria-describedby="strengthHint">
         <select name="strengthUnit" aria-label="Strength unit" required><option value="lb">lb</option><option value="kg">kg</option></select>
       </div>
-      <p class="hint" id="strengthHint">Weight it holds before tearing.</p>
+      <p class="hint" id="strengthHint">Weight it holds before tearing</p>
     </div>
     <div>
       <label for="runs">Simulations to run</label>
-      <input id="runs" name="runs" type="number" inputmode="numeric" min="1" max="10000" step="1" value="500" required style="margin-top:4px">
+      <input id="runs" name="runs" type="number" inputmode="numeric" min="1" max="10000" step="1" value="500" required>
     </div>
     <details>
       <summary>Packing and stretch</summary>
       <div>
         <label for="packing">Space filled by tic-tacs (%)</label>
         <input id="packing" name="packing" type="number" inputmode="decimal" min="40" max="80" step="any" value="66" required aria-describedby="packingHint">
-        <p class="hint" id="packingHint">The rest is air gaps between them.</p>
+        <p class="hint" id="packingHint">The rest is air gaps between them</p>
       </div>
       <div>
         <label for="stretch">Stretch at breaking load (%)</label>
         <input id="stretch" name="stretch" type="number" inputmode="decimal" min="0" max="30" step="any" value="5" required aria-describedby="stretchHint">
-        <p class="hint" id="stretchHint">How much longer and wider the plastic gets before it tears.</p>
+        <p class="hint" id="stretchHint">How much longer and wider the plastic gets before it tears</p>
       </div>
     </details>
+    <div class="actions">
+      <button class="primary">Run simulations</button>
+      <button type="button" id="share">Copy link to these results</button>
+    </div>
+    <div class="prices">
     <fieldset>
       <legend>Tic-tac price</legend>
       <div class="two">
@@ -166,25 +226,24 @@ th:first-child, td:first-child { text-align: left; }
       </div>
       <p class="hint" id="bagHint"></p>
     </fieldset>
-    <button class="primary">Run simulations</button>
-    <button type="button" id="share">Copy link to these results</button>
+    </div>
   </form>
 
   <div id="results" tabindex="-1">
-    <section class="card" aria-live="polite">
+    <section class="card" id="run">
+      <div class="answer" aria-live="polite">
       <dl class="tiles">
-        <div><dt>Mean</dt><dd id="mean"></dd></div>
+        <div><dt>Mean tic-tacs per bag</dt><dd id="mean"></dd></div>
         <div><dt>Median</dt><dd id="median"></dd></div>
         <div><dt id="modeLabel">Mode</dt><dd id="mode"></dd></div>
       </dl>
       <p id="verdict"></p>
-    </section>
-
-    <section class="card">
+      </div>
       <div id="stage" role="img" aria-label="3D animation of tic-tacs filling the bag">
         <div id="hud"><div id="hudCount"></div><div id="hudSub"></div></div>
         <div id="zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>
       </div>
+      <div class="controls">
       <div class="bar">
         <label>Run <input id="pick" type="number" inputmode="numeric" min="1" step="1"></label>
         <span id="ofRuns"></span>
@@ -193,6 +252,7 @@ th:first-child, td:first-child { text-align: left; }
       </div>
       <p id="outcome"></p>
       <p class="note" id="vizNote"></p>
+      </div>
     </section>
 
     <section class="card">
@@ -206,34 +266,34 @@ th:first-child, td:first-child { text-align: left; }
           <tr><th scope="row">This run<small id="nRun"></small></th><td id="tcRun"></td><td id="bagRun"></td><td id="totRun"></td></tr>
         </tbody>
       </table></div>
-      <p class="note">Tic-tacs held times the tic-tac price, plus one bag. Tax is not included. Figures are rounded, so they may not add up to the cent.</p>
+      <p class="note">Before tax. Rounded to the cent, so rows may not add up exactly.</p>
       <p class="note" id="srcTictac"></p>
       <p class="note" id="srcBag"></p>
     </section>
 
     <section class="card">
-      <h2>Tic-tacs held, across all runs</h2>
+      <h2>How the runs spread out</h2>
       <div id="chart"></div>
       <div class="key">
-        <span><svg><line x1="0" x2="22" y1="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>Mean</span>
-        <span><svg><line x1="0" x2="22" y1="5" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></svg>Median</span>
+        <span><svg aria-hidden="true" style="width:12px"><rect class="peak" width="12" height="12" rx="3"/></svg>Mode</span>
+        <span><svg aria-hidden="true"><rect class="tictac" x="1" y="1" width="22" height="10" rx="5"/></svg>Median</span>
+        <span><svg aria-hidden="true"><line class="rule" x2="24" y1="6" y2="6" stroke-dasharray="4 3"/></svg>Mean</span>
       </div>
-      <details style="margin-top:12px"><summary>Show as a table</summary><div class="scroll" id="table"></div></details>
-    </section>
-
-    <section class="card">
-      <details>
-        <summary>How the simulation works</summary>
-        <div>
-          <p>Each run makes one slightly different bag. Its size, strength, stretch and packing vary at random around your inputs. Tic-tacs go in until they reach the brim or the bag's breaking load, whichever comes first. The plastic stretches as weight builds, which adds room.</p>
-          <p>A tic-tac is 1.9 × 0.8 × 0.5 cm, treated as a flattened capsule of 0.51 cm³, and weighs 0.49 grams. Gallons are US gallons. The size of the run-to-run variation is an estimate, not a lab measurement.</p>
-          <p>The 3D view draws each run's result at true scale. It does not simulate tic-tacs colliding.</p>
-        </div>
-      </details>
+      <details><summary>Show as a table</summary><div class="scroll" id="table"></div></details>
     </section>
   </div>
 
-  <footer><a href="https://github.com/jamesbrayton/trashbag-tic-tacs">View the source code on GitHub</a></footer>
+  <footer>
+    <details>
+      <summary>How the simulation works</summary>
+      <div>
+        <p>Each run makes one slightly different bag. Its size, strength, stretch and packing vary at random around your inputs. Tic-tacs go in until they reach the brim or the bag's breaking load, whichever comes first. The plastic stretches as weight builds, which adds room.</p>
+        <p>A tic-tac is 1.9 × 0.8 × 0.5 cm, treated as a flattened capsule of 0.51 cm³, and weighs 0.49 grams. Gallons are US gallons. The size of the run-to-run variation is an estimate, not a lab measurement.</p>
+        <p>The 3D view draws each run's result at true scale. It does not simulate tic-tacs colliding.</p>
+      </div>
+    </details>
+    <a href="https://github.com/jamesbrayton/trashbag-tic-tacs">View the source code on GitHub</a>
+  </footer>
 </main>
 
 <script src="sim.js"></script>
@@ -245,7 +305,7 @@ const form = $('form');
 const fmt = (n, d = 0) => n.toLocaleString(undefined, { maximumFractionDigits: d });
 const fine = n => fmt(n, n < 1 ? 3 : 1); // keeps small amounts from showing as 0
 const range = b => (b.lo === b.hi ? fmt(b.lo) : `${fmt(b.lo)}–${fmt(b.hi)}`);
-const money = n => n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: n < 1000 ? 2 : 0 });
+const money = n => n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
 const unitMoney = n => n.toLocaleString(undefined, { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const moneyRange = (a, b) => (money(a) === money(b) ? money(a) : `${money(a)}–${money(b)}`);
 const plural = n => `${fmt(n)} tic-tac${n === 1 ? '' : 's'}`;
@@ -265,8 +325,8 @@ function hints() {
     const p = form.elements[name + 'Price'], c = form.elements[name + 'Count'], price = +p.value, count = +c.value;
     const ok = p.validity.valid && c.validity.valid;
     $(id).textContent = ok
-      ? (count === 1 ? `${unitMoney(price)} for one ${one}.`
-        : `${unitMoney(price)} for a ${many} of ${fmt(count)}. That is ${unitMoney(price / count)} per ${one}. Pricing just one? Set the count to 1.`)
+      ? (count === 1 ? `${unitMoney(price)} for one ${one}`
+        : `${unitMoney(price / count)} per ${one} in a ${many} of ${fmt(count)}. Pricing just one? Set the count to 1.`)
       : `Enter a price from $0 to $100,000 and a whole number from 1 to 1,000,000. Until then, costs use the last valid price.`;
   };
   unit('tcHint', 'tc', 'tic-tac', 'package');
@@ -276,10 +336,10 @@ function hints() {
 // Says where a default price came from, or that the number is the user's own.
 function source(id, label, d, price, count) {
   const el = $(id);
-  if (price !== d.price || count !== d.count) return el.replaceChildren(`${label}: your price.`);
+  if (price !== d.price || count !== d.count) return el.replaceChildren(`${label}: your price`);
   const a = document.createElement('a');
   a.href = d.url; a.textContent = `${d.product}, ${d.store}`;
-  el.replaceChildren(`${label}: default from `, a, `, retrieved ${d.retrieved}. ${d.note}`
+  el.replaceChildren(`${label}: `, a, `, national online price on ${d.retrieved}, not Littleton-specific.`
     + (d.gallons && Math.abs(state.params.bagCm3 / CM3_PER.gal / d.gallons - 1) > 0.02
       ? ` You’re simulating a different size, so enter your own price for that bag.` : ''));
 }
@@ -316,12 +376,12 @@ function runAll(seed) {
   $('mean').textContent = fmt(stats.mean, stats.mean < 1000 ? 1 : 0);
   $('median').textContent = fmt(stats.median, stats.median < 1000 ? 1 : 0);
   $('mode').textContent = range(stats.mode);
-  $('modeLabel').textContent = stats.mode.lo === stats.mode.hi ? 'Mode' : 'Mode (most common range)';
+  $('modeLabel').textContent = stats.mode.lo === stats.mode.hi ? 'Mode' : 'Mode, most common range';
   const { mean, median, mode } = stats;
-  const avg = n => `${fmt(n, n < 1000 ? 1 : 0)} tic-tacs`;
+  const avg = n => `${fmt(n, n < 1000 ? 1 : 0)} held`;
   $('nMean').textContent = avg(mean);
   $('nMedian').textContent = avg(median);
-  $('nMode').textContent = mode.lo === mode.hi ? plural(mode.lo) : `${range(mode)} tic-tacs`;
+  $('nMode').textContent = `${range(mode)} held`;
   const tore = results.filter(r => r.tore).length, pct = Math.round(100 * tore / runs);
   const why = tore === runs ? 'Every bag reached its breaking load before it was full.'
     : tore === 0 ? 'Every bag filled to the brim without tearing.'
@@ -346,7 +406,7 @@ function show(i) {
     ? `This bag held ${plural(r.count)}. One more passed its ${w(r.strengthG)} limit and tore it.`
     : `This bag filled to the brim with ${plural(r.count)}, carrying ${w(r.loadG)} of its ${w(r.strengthG)} limit.`;
   $('pick').value = i + 1;
-  $('nRun').textContent = `#${fmt(i + 1)}: ${plural(r.count)}`;
+  $('nRun').textContent = `#${fmt(i + 1)}, ${fmt(r.count)} held`;
   costRow('Run', r.count, r.count);
   $('outcome').textContent = outcome;
   const width = flatWidth(params.bagCm3);
@@ -354,32 +414,34 @@ function show(i) {
     + (r.count > MAX_PIECES ? ` Only the outer ${fmt(MAX_PIECES)} tic-tacs are drawn.` : '');
   const tick = (fill, torn) => {
     $('hudCount').textContent = fmt(Math.floor(r.count * fill));
-    $('hudSub').textContent = torn ? 'Torn!' : `${w(r.loadG * fill)} · ${fmt(100 * r.contentCm3 * fill / r.capacityCm3, 1)}% full`;
+    $('hudSub').textContent = torn ? `Torn at ${w(r.strengthG)}` : `${w(r.loadG * fill)} · ${fmt(100 * r.contentCm3 * fill / r.capacityCm3, 1)}% full`;
   };
   if (stage) stage.play(r, params.bagCm3, tick, reduced.matches);
   else tick(1, false);
 }
 
 function drawChart() {
-  const { bins, mean, median } = state.stats, runs = state.results.length;
-  const W = Math.max(240, $('chart').clientWidth), H = 240, L = 44, R = 12, T = 30, B = 40;
+  const { bins, mean, median, mode } = state.stats, runs = state.results.length;
+  const W = Math.max(240, $('chart').clientWidth), H = 296, L = 40, R = 12, T = 40, B = 44;
   const step = (W - L - R) / bins.length, max = Math.max(...bins.map(b => b.n));
   const size = bins[0].hi - bins[0].lo + 1;
   const bw = Math.min(step - Math.min(2, step * 0.2), 60);
   const x = v => L + ((v - bins[0].lo + (size === 1 ? 0.5 : 0)) / size) * step;
   const y = n => T + (H - T - B) * (1 - n / max);
   const every = Math.ceil(bins.length / Math.max(3, Math.floor(W / 100)));
-  const ticks = [...new Set([0, Math.round(max / 2), max])];
-  const line = (v, dash) => `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 8}" y2="${H - B}" stroke="var(--ink)" stroke-width="2" ${dash}/>`;
+  const mag = 10 ** Math.floor(Math.log10(max)), gap = [0.5, 1, 2, 5].map(m => m * mag).find(g => Number.isInteger(g) && max / g <= 4.5) ?? 1;
+  const ticks = Array.from({ length: Math.floor(max / gap) + 1 }, (_, i) => i * gap);
+  const line = (v, dash) => `<line class="rule" x1="${x(v)}" x2="${x(v)}" y1="${T - 8}" y2="${H - B}" ${dash}/>`;
+  const tictac = `<rect class="tictac" x="${x(median) - 19}" y="${T - 24}" width="38" height="16" rx="8"/>`; // 1.9 × 0.8, like the real thing
   $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of tic-tacs held per run. Values are in the table below.">`
     + ticks.map(n => `<line x1="${L}" x2="${W - R}" y1="${y(n)}" y2="${y(n)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(n) + 4}" text-anchor="end">${fmt(n)}</text>`).join('')
     + `<text x="0" y="12">Runs</text>`
     + bins.map((b, i) => {
       const cx = L + (i + 0.5) * step, top = y(b.n), h = H - B - top, r = Math.min(4, h, bw / 2);
-      return (b.n ? `<path class="mark" pointer-events="none" d="M${cx - bw / 2},${H - B}v${-(h - r)}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r}z"/>` : '')
+      return (b.n ? `<path class="${b === mode ? 'mark peak' : 'mark'}" pointer-events="none" d="M${cx - bw / 2},${H - B}v${-(h - r)}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}v${h - r}z"/>` : '')
         + (i % every ? '' : `<text x="${size === 1 ? cx : L + i * step}" y="${H - B + 18}" text-anchor="middle">${fmt(b.lo)}</text>`);
     }).join('')
-    + `<g pointer-events="none">${line(mean, '')}${line(median, 'stroke-dasharray="5 4"')}</g>`
+    + `<g pointer-events="none">${line(mean, 'stroke-dasharray="4 3"')}${line(median, '')}${tictac}</g>`
     + `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">Tic-tacs held</text></svg><div id="tip" hidden></div>`;
   chartGeo = { L, W, step };
   $('table').innerHTML = `<table><thead><tr><th>Tic-tacs held</th><th>Runs</th><th>Share</th></tr></thead><tbody>`

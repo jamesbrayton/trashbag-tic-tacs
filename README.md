@@ -20,7 +20,7 @@ Each run makes a slightly different bag, then adds tic-tacs until it is full or 
 
 - **Tic-tac:** 1.9 × 0.8 × 0.5 cm flattened capsule, 0.51 cm³, 0.49 grams.
 - **Packing:** tic-tacs fill 66% of the space by default; the rest is air.
-- **Stretch:** the plastic stretches in proportion to load, up to 5% in each direction at breaking point.
+- **Stretch:** the plastic stretches in proportion to load, reaching 5% in each direction at breaking point by default (adjustable from 0 to 30%).
 - **Variation between runs:** set by `SPREAD` in `sim.js`. These values, and the packing and stretch defaults, are estimates rather than measurements.
 - **Mode:** when counts are spread too widely to repeat, this is the most common range.
 

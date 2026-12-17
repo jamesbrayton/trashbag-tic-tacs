@@ -112,7 +112,8 @@ async function createStage(el) {
     const weight = Math.min(1, (run.loadG * fill) / run.strengthG);
     scale = P.scale * (1 + run.strain * fill) / (1 + run.strain);
     measure(open, spread);
-    const top = H * scale, level = levelOf(load);
+    const landed = run.contentCm3 * Math.max(0, fill * (1 + DROP) - DROP); // excludes pieces still falling
+    const top = H * scale, level = levelOf(landed);
 
     const m = pieces.instanceMatrix.array;
     for (let i = 0; i < drawn; i++) {
@@ -150,9 +151,9 @@ async function createStage(el) {
     heap.scale.setScalar(P.heapR * 0.96 * Math.min(1, Math.max(0, spill - 0.4)));
 
     const coreLeft = spill >= 0 ? Math.max(0, 1 - spill / 0.9) : 1;
-    core.visible = shell && coreLeft > 0 && fill > 0;
+    core.visible = shell && coreLeft > 0 && landed > 0;
     if (core.visible) {
-      const ct = levelOf(load * coreLeft) * 0.985;
+      const ct = levelOf(landed * coreLeft) * 0.985;
       writeSurface(core, ROWS, j => Math.min(1, j / (ROWS - 1)) * ct, j => (j === ROWS ? 0 : 0.95 * spread), open, weight, 0);
     }
   }
@@ -208,13 +209,18 @@ async function createStage(el) {
     floorY = -0.35 * top;
     floor.position.y = floorY;
     floor.scale.setScalar(Math.max(W * 0.6, P.heapR * 1.15));
-    controls.target.set(0, top * 0.38, 0);
-    camera.far = top * 20; camera.near = top / 50;
-    camera.position.set(top * 1.0, top * 1.15, top * 2.5);
     resize();
+    // Frame the bag and the floor pile, with headroom for the counter.
+    const low = floorY - P.heapR * 0.4, high = top * 1.12, tan = Math.tan((camera.fov * Math.PI) / 360);
+    const halfW = Math.max((W * scale) / 2, run.tore ? P.heapR : 0) * 1.1;
+    const dist = Math.max((high - low) / 2 / tan, halfW / (tan * camera.aspect)) + halfW / 2;
+    controls.target.set(0, (low + high) / 2, 0);
+    camera.far = dist * 10; camera.near = dist / 100;
+    camera.position.set(0.36, 0.28, 0.89).setLength(dist).add(controls.target);
+    camera.updateProjectionMatrix();
     controls.update();
 
-    if (instant) { pose(1, -1); onTick(1, false, true); render(); return; }
+    if (instant) { pose(1, run.tore ? TEAR_S : -1); onTick(1, run.tore, true); render(); return; }
     startedAt = performance.now();
     raf = requestAnimationFrame(frame);
   }

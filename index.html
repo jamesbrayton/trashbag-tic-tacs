@@ -99,14 +99,6 @@ th:first-child, td:first-child { text-align: left; }
       <p class="hint" id="strengthHint">Weight it holds before tearing.</p>
     </div>
     <div>
-      <label for="weight">Weight of one tic-tac</label>
-      <div class="pair">
-        <input id="weight" name="weight" type="number" min="0.001" max="5000" step="any" value="0.49" required aria-describedby="weightHint">
-        <select name="weightUnit" aria-label="Tic-tac weight unit" required><option value="lb">lb</option><option value="g">grams</option></select>
-      </div>
-      <p class="hint" id="weightHint">A store-bought one is about 0.49 grams.</p>
-    </div>
-    <div>
       <label for="runs">Simulations to run</label>
       <input id="runs" name="runs" type="number" min="1" max="10000" step="1" value="500" required style="margin-top:4px">
     </div>
@@ -167,7 +159,7 @@ th:first-child, td:first-child { text-align: left; }
         <summary>How the simulation works</summary>
         <div>
           <p>Each run makes one slightly different bag. Its size, strength, stretch and packing vary at random around your inputs. Tic-tacs go in until they reach the brim or the bag's breaking load, whichever comes first. The plastic stretches as weight builds, which adds room.</p>
-          <p>A tic-tac is 1.9 × 0.8 × 0.5 cm, treated as a flattened capsule of 0.51 cm³. Gallons are US gallons. The size of the run-to-run variation is an estimate, not a lab measurement.</p>
+          <p>A tic-tac is 1.9 × 0.8 × 0.5 cm, treated as a flattened capsule of 0.51 cm³, and weighs 0.49 grams. Gallons are US gallons. The size of the run-to-run variation is an estimate, not a lab measurement.</p>
           <p>The 3D view draws each run's result at true scale. It does not simulate tic-tacs colliding.</p>
         </div>
       </details>
@@ -198,7 +190,7 @@ function runAll(seed) {
   const f = read(), runs = +f.runs;
   const params = {
     bagCm3: f.volume * CM3_PER[f.volumeUnit], strengthG: f.strength * G_PER[f.strengthUnit],
-    tictacG: f.weight * G_PER[f.weightUnit], packing: f.packing / 100, stretch: f.stretch / 100,
+    packing: f.packing / 100, stretch: f.stretch / 100,
   };
   const results = simulate(params, runs, seed), stats = summarize(results.map(r => r.count));
   state = { params, results, stats, unit: f.strengthUnit };

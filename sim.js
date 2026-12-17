@@ -1,8 +1,9 @@
 // Monte Carlo model. Internal units: cm, cm³, grams. Plain script so it runs from file://, GitHub Pages and Node.
-const G_PER = { g: 1, kg: 1000, lb: 453.59237 };
+const G_PER = { kg: 1000, lb: 453.59237 };
 const CM3_PER = { L: 1000, gal: 3785.411784 }; // US liquid gallon
 
 const TICTAC = { length: 1.9, width: 0.8, thick: 0.5 };
+const TICTAC_G = 0.49;
 // "Oblong" = capsule (cylinder + round ends) squashed to the given thickness.
 const TICTAC_CM3 = (() => {
   const { length, width, thick } = TICTAC, a = width / 2, b = thick / 2;
@@ -34,14 +35,14 @@ function normal(rand, mean, sd) {
   return mean + sd * Math.max(-3, Math.min(3, z));
 }
 
-// p: { bagCm3, strengthG, tictacG, packing (0-1), stretch (0-1, linear, at breaking load) }
+// p: { bagCm3, strengthG, packing (0-1), stretch (0-1, linear, at breaking load) }
 function simulateRun(p, rand) {
   const bagCm3 = p.bagCm3 * normal(rand, 1, SPREAD.volume);
   const strengthG = p.strengthG * normal(rand, 1, SPREAD.strength);
   const packing = Math.min(0.9, normal(rand, p.packing, SPREAD.packing));
   const stretch = p.stretch * normal(rand, 1, SPREAD.stretch);
 
-  const maxByWeight = strengthG / p.tictacG;
+  const maxByWeight = strengthG / TICTAC_G;
   // Plastic stretches with load, which makes room for more, which adds load.
   // Iterating up from an empty bag converges on the first count that fills it.
   let n = 0;
@@ -55,7 +56,7 @@ function simulateRun(p, rand) {
   const capacityCm3 = bagCm3 * (1 + strain) ** 3;
   return {
     count, tore, strain, capacityCm3, packing, strengthG,
-    loadG: count * p.tictacG,
+    loadG: count * TICTAC_G,
     contentCm3: (count * TICTAC_CM3) / packing,
   };
 }
@@ -84,5 +85,5 @@ function summarize(counts, targetBins = 30) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { G_PER, CM3_PER, TICTAC_CM3, rng, simulateRun, simulate, summarize };
+  module.exports = { G_PER, CM3_PER, TICTAC_CM3, TICTAC_G, simulate, summarize };
 }

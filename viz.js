@@ -1,7 +1,8 @@
 // 3D view of one simulated run. Pieces are placed from the model's numbers (true scale, true volume);
 // they are not collision-simulated.
 // ponytail: scripted placement, pieces can overlap slightly. Swap in Rapier if real contact physics matters.
-const MAX_PIECES = 12000; // above this only the visible outer layer is drawn, around a solid core
+const PHONE = matchMedia('(pointer: coarse)').matches; // phone GPUs: fewer, simpler pieces, no antialiasing, lower pixel ratio
+const MAX_PIECES = PHONE ? 4000 : 12000; // above this only the visible outer layer is drawn, around a solid core
 const FILL_S = 4, DROP = 0.08, TEAR_S = 1.8;
 const ROWS = 44, COLS = 56, HOLE_ROWS = 3;
 
@@ -15,8 +16,8 @@ async function createStage(el) {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: !PHONE, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2));
   el.append(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
@@ -24,14 +25,14 @@ async function createStage(el) {
   controls.enablePan = false;
   controls.enableZoom = false; // keep page scrolling; zoom is on the buttons
   controls.maxPolarAngle = Math.PI * 0.55;
-  renderer.domElement.style.touchAction = 'pan-y';
+  renderer.domElement.style.touchAction = 'pan-y'; // swipe up/down scrolls the page, sideways drag rotates
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x6b8f86, 2.2));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.set(1, 2, 1.5);
   scene.add(sun);
 
-  const pieceGeo = new THREE.CapsuleGeometry(0.4, 1.1, 3, 8).scale(1, 1, 0.5 / 0.8);
+  const pieceGeo = new THREE.CapsuleGeometry(0.4, 1.1, PHONE ? 2 : 3, PHONE ? 6 : 8).scale(1, 1, 0.5 / 0.8);
   const pieces = new THREE.InstancedMesh(pieceGeo, new THREE.MeshStandardMaterial({ roughness: 0.35 }), MAX_PIECES);
   pieces.frustumCulled = false;
   const palette = [0xffffff, 0xffffff, 0xffffff, 0xff9a3d, 0x7ed957].map(c => new THREE.Color(c));

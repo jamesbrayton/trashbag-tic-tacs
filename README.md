@@ -8,11 +8,24 @@ Enter a bag's volume (gallons or liters) and the weight it holds. The page simul
 
 Open `index.html` in a browser. There is nothing to install or build. The 3D view loads three.js from jsDelivr, so it needs a connection; the numbers work offline.
 
-Test the model with `node sim.test.js`.
+Test the model and the cost maths with `node sim.test.js`.
 
 ## Host it on GitHub Pages
 
 In the repository settings, open **Pages**, choose **Deploy from a branch**, then pick `main` and `/ (root)`. "Copy link to these results" on the page shares the exact inputs and runs.
+
+## Cost
+
+The page reports what a full bag costs: tic-tacs held times the tic-tac price, plus one bag. It shows this for the mean, median and mode (a range) and for the run being viewed, with tic-tac and bag cost split. Tax is not included.
+
+Both prices can be changed. Enter the price of a package and how many are in it (use 1 for a single tic-tac or bag); the page shows the unit price. Prices are part of the shared link. Older links without them use the defaults.
+
+Default prices live in `prices.js`. The page links to the source only while the numbers are unchanged. Both were read from target.com on 2026-12-17, with no store selected, so they are national online prices, not Littleton-specific, and exclude tax. Target prices can differ by store and over time.
+
+| Item | Price | Count | Source |
+| --- | --- | --- | --- |
+| Tic Tac Freshmint, 1.7 oz single pack | $2.99 | 100 (listed as package quantity; 1.7 oz at 0.49 g each is about 98) | [Target](https://www.target.com/p/tic-tac-single-freshmint-100ct-1-7oz/-/A-92071059) |
+| Glad ForceFlex Drawstring Fragrance Free, 13 gal | $19.79 | 100 bags (listed) | [Target](https://www.target.com/p/glad-forceflex-drawstring-fragrance-free-trash-bags-13-gallon-100ct/-/A-89977321) |
 
 ## The model
 

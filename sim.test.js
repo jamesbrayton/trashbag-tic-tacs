@@ -1,6 +1,6 @@
 // Run: node sim.test.js
 const assert = require('node:assert');
-const { G_PER, CM3_PER, TICTAC_CM3, TICTAC_G, simulate, summarize } = require('./sim.js');
+const { G_PER, CM3_PER, TICTAC_CM3, TICTAC_G, simulate, summarize, bagCost } = require('./sim.js');
 
 const base = { bagCm3: 13 * CM3_PER.gal, strengthG: 30 * G_PER.lb, packing: 0.66, stretch: 0.05 };
 const mean = (p) => summarize(simulate(p, 2000, 1).map(r => r.count)).mean;
@@ -37,4 +37,13 @@ assert.deepStrictEqual([s.mean, s.median, s.mode.lo, s.mode.hi], [3.6, 2, 2, 2])
 const wide = summarize(Array.from({ length: 1000 }, (_, i) => 60000 + i * 7));
 assert.strictEqual(wide.bins.reduce((a, b) => a + b.n, 0), 1000);
 assert.strictEqual(summarize([0, 0]).mode.lo, 0);
+// Cost: $2.99 per 100 tic-tacs, $19.79 per 100 bags. 1000 tic-tacs cost $29.90, plus one bag at $0.1979.
+const { PRICES } = require('./prices.js');
+const c = bagCost(1000, PRICES.tictac, PRICES.bag);
+near(c.tictacs, 29.9, 1e-9); near(c.bag, 0.1979, 1e-9); near(c.total, 30.0979, 1e-9);
+assert.deepStrictEqual(bagCost(0, { price: 5, count: 1 }, { price: 3, count: 3 }), { tictacs: 0, bag: 1, total: 1 });
+assert.strictEqual(bagCost(10, { price: 0.1, count: 1 }, { price: 0, count: 1 }).total, 1); // price per single tic-tac
+for (const d of Object.values(PRICES)) {
+  assert(d.price >= 0 && Number.isInteger(d.count) && d.count >= 1 && /^https:\/\//.test(d.url) && /^\d{4}-\d\d-\d\d$/.test(d.retrieved));
+}
 console.log('ok');

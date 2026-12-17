@@ -12,6 +12,7 @@ const PRICES = {
   },
   bag: {
     product: 'Glad ForceFlex Drawstring Fragrance Free Trash Bags, 13 gal, 100 ct',
+    gallons: 13, // the page says so when another size is simulated
     store: 'Target',
     price: 19.79,
     count: 100,

@@ -82,6 +82,8 @@ details > div { margin-top: 12px; }
 .key { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; color: var(--muted); margin-top: 8px; }
 .key svg { width: 22px; height: 10px; vertical-align: middle; margin-right: 6px; }
 .scroll { max-height: 280px; overflow: auto; }
+.wide { overflow-x: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child { text-align: left; }
@@ -165,7 +167,7 @@ th:first-child, td:first-child { text-align: left; }
     <button type="button" id="share">Copy link to these results</button>
   </form>
 
-  <div id="results">
+  <div id="results" tabindex="-1">
     <section class="card" aria-live="polite">
       <dl class="tiles">
         <div><dt>Mean</dt><dd id="mean"></dd></div>
@@ -173,22 +175,6 @@ th:first-child, td:first-child { text-align: left; }
         <div><dt id="modeLabel">Mode</dt><dd id="mode"></dd></div>
       </dl>
       <p id="verdict"></p>
-    </section>
-
-    <section class="card">
-      <h2>Cost of a full bag</h2>
-      <table id="cost">
-        <thead><tr><th></th><th>Tic-tacs</th><th>Bag</th><th>Total</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Mean<small id="nMean"></small></th><td id="tcMean"></td><td id="bagMean"></td><td id="totMean"></td></tr>
-          <tr><th scope="row">Median<small id="nMedian"></small></th><td id="tcMedian"></td><td id="bagMedian"></td><td id="totMedian"></td></tr>
-          <tr><th scope="row">Mode<small id="nMode"></small></th><td id="tcMode"></td><td id="bagMode"></td><td id="totMode"></td></tr>
-          <tr><th scope="row">This run<small id="nRun"></small></th><td id="tcRun"></td><td id="bagRun"></td><td id="totRun"></td></tr>
-        </tbody>
-      </table>
-      <p class="note">Tic-tacs held times the tic-tac price, plus one bag. Tax is not included.</p>
-      <p class="note" id="srcTictac"></p>
-      <p class="note" id="srcBag"></p>
     </section>
 
     <section class="card">
@@ -204,6 +190,22 @@ th:first-child, td:first-child { text-align: left; }
       </div>
       <p id="outcome"></p>
       <p class="note" id="vizNote"></p>
+    </section>
+
+    <section class="card">
+      <h2>Cost of one bag of tic-tacs</h2>
+      <div class="wide"><table id="cost">
+        <thead><tr><th><span class="sr">Statistic</span></th><th>Tic-tacs</th><th>Bag</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr aria-live="polite" aria-atomic="true"><th scope="row">Mean<small id="nMean"></small></th><td id="tcMean"></td><td id="bagMean"></td><td id="totMean"></td></tr>
+          <tr><th scope="row">Median<small id="nMedian"></small></th><td id="tcMedian"></td><td id="bagMedian"></td><td id="totMedian"></td></tr>
+          <tr><th scope="row">Mode<small id="nMode"></small></th><td id="tcMode"></td><td id="bagMode"></td><td id="totMode"></td></tr>
+          <tr><th scope="row">This run<small id="nRun"></small></th><td id="tcRun"></td><td id="bagRun"></td><td id="totRun"></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Tic-tacs held times the tic-tac price, plus one bag. Tax is not included. Figures are rounded, so they may not add up to the cent.</p>
+      <p class="note" id="srcTictac"></p>
+      <p class="note" id="srcBag"></p>
     </section>
 
     <section class="card">
@@ -254,13 +256,16 @@ function hints() {
   const f = read(), v = +f.volume;
   $('volumeHint').textContent = f.volumeUnit === 'gal'
     ? `${fine(v * CM3_PER.gal / CM3_PER.L)} liters` : `${fine(v * CM3_PER.L / CM3_PER.gal)} US gallons`;
-  const unit = (id, price, count, one, many) => {
-    $(id).textContent = price >= 0 && count >= 1
+  const unit = (id, name, one, many) => {
+    const p = form.elements[name + 'Price'], c = form.elements[name + 'Count'], price = +p.value, count = +c.value;
+    const ok = p.validity.valid && c.validity.valid;
+    $(id).textContent = ok
       ? (count === 1 ? `${unitMoney(price)} for one ${one}.`
-        : `${unitMoney(price)} for a ${many} of ${fmt(count)}. That is ${unitMoney(price / count)} per ${one}. Pricing just one? Set the count to 1.`) : '';
+        : `${unitMoney(price)} for a ${many} of ${fmt(count)}. That is ${unitMoney(price / count)} per ${one}. Pricing just one? Set the count to 1.`)
+      : `Enter a price from $0 to $100,000 and a whole number of 1 or more. Until then, costs use the last valid price.`;
   };
-  unit('tcHint', +f.tcPrice, +f.tcCount, 'tic-tac', 'package');
-  unit('bagHint', +f.bagPrice, +f.bagCount, 'bag', 'box');
+  unit('tcHint', 'tc', 'tic-tac', 'package');
+  unit('bagHint', 'bag', 'bag', 'box');
 }
 
 // Says where a default price came from, or that the number is the user's own.
@@ -269,7 +274,9 @@ function source(id, label, d, price, count) {
   if (price !== d.price || count !== d.count) return el.replaceChildren(`${label}: your price.`);
   const a = document.createElement('a');
   a.href = d.url; a.textContent = `${d.product}, ${d.store}`;
-  el.replaceChildren(`${label}: default from `, a, `, retrieved ${d.retrieved}. ${d.note}`);
+  el.replaceChildren(`${label}: default from `, a, `, retrieved ${d.retrieved}. ${d.note}`
+    + (d.gallons && Math.abs(state.params.bagCm3 / CM3_PER.gal / d.gallons - 1) > 0.02
+      ? ` You’re simulating a different size, so enter your own price for that bag.` : ''));
 }
 
 // Fills one cost row. hi is only different from lo for the mode, which is a range.
@@ -394,16 +401,20 @@ form.addEventListener('input', e => {
   hints();
   if (Object.keys(DEFAULTS).every(k => form.elements[k].validity.valid) && e.target.name in DEFAULTS) showCosts();
 });
+function toResults() {
+  $('results').focus({ preventScroll: true });
+  $('results').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+}
 form.addEventListener('submit', e => { 
   e.preventDefault();
   $('notice').textContent = '';
   runAll(newSeed());
   // On phones the results sit below the form.
   if ($('results').getBoundingClientRect().top > innerHeight / 2)
-    $('results').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+    toResults();
 });
 $('pick').addEventListener('change', e => { if (e.target.reportValidity() && e.target.value) show(e.target.value - 1); });
-$('jump').addEventListener('click', () => $('results').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }));
+$('jump').addEventListener('click', toResults);
 $('replay').addEventListener('click', () => show(current));
 $('random').addEventListener('click', () => show(Math.floor(Math.random() * state.results.length)));
 $('zoom').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') stage?.zoom(e.target.textContent === '+' ? 0.7 : 1.4); });

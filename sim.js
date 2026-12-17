@@ -84,7 +84,7 @@ function summarize(counts, targetBins = 30) {
   };
 }
 
-// Cost of one full bag: the tic-tacs it holds plus the bag itself. Each price is { price, count } for a package.
+// Cost of one bag of tic-tacs: what it holds plus the bag itself. Each price is { price, count } for a package.
 // Tax is not included.
 function bagCost(held, tictac, bag) {
   const tictacs = (held * tictac.price) / tictac.count, bagOnly = bag.price / bag.count;

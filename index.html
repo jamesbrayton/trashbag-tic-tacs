@@ -83,6 +83,7 @@ details > div { margin-top: 12px; }
 .key svg { width: 22px; height: 10px; vertical-align: middle; margin-right: 6px; }
 .scroll { max-height: 280px; overflow: auto; }
 .wide { overflow-x: auto; }
+#results:focus { outline: none; } /* scroll target, not a control */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
@@ -262,7 +263,7 @@ function hints() {
     $(id).textContent = ok
       ? (count === 1 ? `${unitMoney(price)} for one ${one}.`
         : `${unitMoney(price)} for a ${many} of ${fmt(count)}. That is ${unitMoney(price / count)} per ${one}. Pricing just one? Set the count to 1.`)
-      : `Enter a price from $0 to $100,000 and a whole number of 1 or more. Until then, costs use the last valid price.`;
+      : `Enter a price from $0 to $100,000 and a whole number from 1 to 1,000,000. Until then, costs use the last valid price.`;
   };
   unit('tcHint', 'tc', 'tic-tac', 'package');
   unit('bagHint', 'bag', 'bag', 'box');

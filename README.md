@@ -6,7 +6,7 @@ Enter a bag's volume (gallons or liters) and the weight it holds. The page simul
 
 ## Run it
 
-Open `index.html` in a browser. There is nothing to install or build. The 3D view loads three.js from jsDelivr, so it needs a connection; the numbers work offline.
+Open `index.html` in a browser. There is nothing to install or build. The 3D view and the fonts load from jsDelivr, so they need a connection; the numbers work offline.
 
 Test the model and the cost maths with `node sim.test.js`.
 

@@ -56,11 +56,17 @@ async function createStage(el) {
     color: 0xbfe6ff, transparent: true, opacity: 0.3, roughness: 0.15, side: THREE.DoubleSide, depthWrite: false,
   }));
   const core = surface(ROWS, new THREE.MeshStandardMaterial({ color: 0xcfd8cf, roughness: 1, side: THREE.DoubleSide }));
-  const rim = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff6b4a }));
+  const rim = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xe6f4ff }));
   rim.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COLS * 3), 3));
   rim.frustumCulled = false;
+  // Soft contact shadow on the counter
+  const shade = document.createElement('canvas');
+  shade.width = shade.height = 128;
+  const ink = shade.getContext('2d'), fade = ink.createRadialGradient(64, 64, 0, 64, 64, 64);
+  fade.addColorStop(0, 'rgba(0,0,0,.42)'); fade.addColorStop(0.55, 'rgba(0,0,0,.28)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  ink.fillStyle = fade; ink.fillRect(0, 0, 128, 128);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 }));
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shade), transparent: true, depthWrite: false }));
   const heap = new THREE.Mesh(new THREE.ConeGeometry(1, 0.5, 48).translate(0, 0.25, 0), core.material);
   scene.add(pieces, core, heap, bag, rim, floor);
 
@@ -207,12 +213,14 @@ async function createStage(el) {
     }
 
     const top = H * scale;
-    floorY = -0.35 * top;
+    floorY = (run.tore ? -0.35 : -0.12) * top; // a torn bag needs room to spill; a full one hangs just above the counter
     floor.position.y = floorY;
-    floor.scale.setScalar(Math.max(W * 0.6, P.heapR * 1.15));
+    floor.scale.setScalar(run.tore ? Math.max(W * 0.6, P.heapR * 1.5) : W * 0.75);
     resize();
     // Frame the bag and the floor pile, with headroom for the counter.
-    const low = floorY - P.heapR * 0.4, high = top * 1.12, tan = Math.tan((camera.fov * Math.PI) / 360);
+    const low = floorY - (run.tore ? P.heapR * 0.4 : W * 0.15);
+    const reserve = camera.aspect < 1 ? 100 : 40; // px kept clear for the counter, which sits over the bag on narrow stages
+    const high = low + (top - low) / (1 - reserve / Math.max(el.clientHeight, 2 * reserve)), tan = Math.tan((camera.fov * Math.PI) / 360);
     const halfW = Math.max((W * scale) / 2, run.tore ? P.heapR : 0) * 1.1;
     const dist = Math.max((high - low) / 2 / tan, halfW / (tan * camera.aspect)) + halfW / 2;
     controls.target.set(0, (low + high) / 2, 0);

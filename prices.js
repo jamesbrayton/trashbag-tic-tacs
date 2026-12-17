@@ -8,7 +8,8 @@ const PRICES = {
     count: 100,
     url: 'https://www.target.com/p/tic-tac-single-freshmint-100ct-1-7oz/-/A-92071059',
     retrieved: '2026-12-17',
-    note: 'National online price, before tax, not Littleton-specific. Count as listed (100); 1.7 oz at 0.49 g each is about 98.',
+    note: 'National online price, before tax, not Littleton-specific.',
+    countNote: 'Count as listed; 1.7 oz at 0.49 g each is about 98.',
   },
   bag: {
     product: 'Glad ForceFlex Drawstring Fragrance Free Trash Bags, 13 gal, 100 ct',
@@ -18,7 +19,8 @@ const PRICES = {
     count: 100,
     url: 'https://www.target.com/p/glad-forceflex-drawstring-fragrance-free-trash-bags-13-gallon-100ct/-/A-89977321',
     retrieved: '2026-12-17',
-    note: 'National online price, before tax, not Littleton-specific. Count as listed (100 bags).',
+    note: 'National online price, before tax, not Littleton-specific.',
+    countNote: 'Count as listed.',
   },
 };
 

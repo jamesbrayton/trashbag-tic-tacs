@@ -68,10 +68,10 @@ legend { padding: 0; margin-bottom: 8px; }
 input, select { font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; width: 100%; min-height: 44px; padding: 8px 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 8px; }
 select { appearance: none; padding-right: 28px; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23868e94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 8px center; }
 button { font: inherit; font-weight: 500; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--control); background: var(--surface); color: var(--ink); cursor: pointer; transition: background-color var(--ease), transform var(--ease); }
-button:hover { background: var(--raised); }
+button:hover { background: var(--raised); border-color: var(--muted); }
 button:active { transform: scale(.98); }
 button.primary { background: var(--action); border-color: var(--action); color: #fff; }
-button.primary:hover { background: #0d4d3f; }
+button.primary:hover { background: #0d4d3f; border-color: #0d4d3f; }
 .actions { display: grid; gap: 8px; }
 .prices { display: grid; gap: 20px; border-top: 1px solid var(--line); padding-top: 20px; }
 .hint, .note { font-size: 13px; line-height: 20px; color: var(--muted); }
@@ -100,7 +100,7 @@ details > div { display: grid; gap: 16px; padding-bottom: 8px; }
 #zoom { position: absolute; right: 16px; top: 16px; display: grid; gap: 8px; }
 #zoom[hidden] { display: none; }
 #zoom button { width: 44px; padding: 0; background: #0d3d33; border-color: #6fa597; color: #fff; font-size: 20px; }
-#zoom button:hover { background: #0a3029; }
+#zoom button:hover { background: #0a3029; border-color: #6fa597; }
 #zoom button:focus-visible { outline-color: #fff; }
 .controls { padding: 16px 24px 24px; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -339,7 +339,7 @@ function source(id, label, d, price, count) {
   if (price !== d.price || count !== d.count) return el.replaceChildren(`${label}: your price`);
   const a = document.createElement('a');
   a.href = d.url; a.textContent = `${d.product}, ${d.store}`;
-  el.replaceChildren(`${label}: `, a, `, national online price on ${d.retrieved}, not Littleton-specific.`
+  el.replaceChildren(`${label}: `, a, `, national online price on ${d.retrieved}, not Littleton-specific. ${d.countNote}`
     + (d.gallons && Math.abs(state.params.bagCm3 / CM3_PER.gal / d.gallons - 1) > 0.02
       ? ` You’re simulating a different size, so enter your own price for that bag.` : ''));
 }
@@ -376,7 +376,8 @@ function runAll(seed) {
   $('mean').textContent = fmt(stats.mean, stats.mean < 1000 ? 1 : 0);
   $('median').textContent = fmt(stats.median, stats.median < 1000 ? 1 : 0);
   $('mode').textContent = range(stats.mode);
-  $('modeLabel').textContent = stats.mode.lo === stats.mode.hi ? 'Mode' : 'Mode, most common range';
+  const ties = stats.bins.filter(b => b.n === stats.mode.n).length - 1;
+  $('modeLabel').textContent = (stats.mode.lo === stats.mode.hi ? 'Mode' : 'Mode, most common range') + (ties ? `, tied with ${fmt(ties)} more` : '');
   const { mean, median, mode } = stats;
   const avg = n => `${fmt(n, n < 1000 ? 1 : 0)} held`;
   $('nMean').textContent = avg(mean);
@@ -429,7 +430,7 @@ function drawChart() {
   const x = v => L + ((v - bins[0].lo + (size === 1 ? 0.5 : 0)) / size) * step;
   const y = n => T + (H - T - B) * (1 - n / max);
   const every = Math.ceil(bins.length / Math.max(3, Math.floor(W / 100)));
-  const mag = 10 ** Math.floor(Math.log10(max)), gap = [0.5, 1, 2, 5].map(m => m * mag).find(g => Number.isInteger(g) && max / g <= 4.5) ?? 1;
+  const mag = 10 ** Math.floor(Math.log10(max)), gap = [0.5, 1, 2, 5].map(m => m * mag).find(g => Number.isInteger(g) && max / g <= 5) ?? 1;
   const ticks = Array.from({ length: Math.floor(max / gap) + 1 }, (_, i) => i * gap);
   const line = (v, dash) => `<line class="rule" x1="${x(v)}" x2="${x(v)}" y1="${T - 8}" y2="${H - B}" ${dash}/>`;
   const tictac = `<rect class="tictac" x="${x(median) - 19}" y="${T - 24}" width="38" height="16" rx="8"/>`; // 1.9 × 0.8, like the real thing
@@ -454,7 +455,7 @@ function tip(e) {
   const x = ((e.clientX - svg.left) * chartGeo.W) / svg.width, bins = state.stats.bins;
   const b = bins[Math.min(bins.length - 1, Math.max(0, Math.floor((x - chartGeo.L) / chartGeo.step)))];
   t.hidden = false;
-  t.textContent = `${range(b)} held: ${fmt(b.n)} run${b.n === 1 ? '' : 's'}`;
+  t.textContent = `${range(b)} held: ${fmt(b.n)} run${b.n === 1 ? '' : 's'}${b === state.stats.mode ? ' (mode)' : ''}`;
   const half = t.offsetWidth / 2;
   t.style.left = `${Math.max(half, Math.min(box.width - half, e.clientX - box.left))}px`;
 }

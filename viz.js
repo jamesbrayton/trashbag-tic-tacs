@@ -213,12 +213,14 @@ async function createStage(el) {
     }
 
     const top = H * scale;
-    floorY = -0.35 * top;
+    floorY = (run.tore ? -0.35 : -0.12) * top; // a torn bag needs room to spill; a full one hangs just above the counter
     floor.position.y = floorY;
-    floor.scale.setScalar(Math.max(W * 0.6, P.heapR * 1.5));
+    floor.scale.setScalar(run.tore ? Math.max(W * 0.6, P.heapR * 1.5) : W * 0.75);
     resize();
     // Frame the bag and the floor pile, with headroom for the counter.
-    const low = floorY - P.heapR * 0.4, high = top * (camera.aspect < 1 ? 1.28 : 1.12), tan = Math.tan((camera.fov * Math.PI) / 360);
+    const low = floorY - (run.tore ? P.heapR * 0.4 : W * 0.15);
+    const reserve = camera.aspect < 1 ? 100 : 40; // px kept clear for the counter, which sits over the bag on narrow stages
+    const high = low + (top - low) / (1 - reserve / Math.max(el.clientHeight, 2 * reserve)), tan = Math.tan((camera.fov * Math.PI) / 360);
     const halfW = Math.max((W * scale) / 2, run.tore ? P.heapR : 0) * 1.1;
     const dist = Math.max((high - low) / 2 / tan, halfW / (tan * camera.aspect)) + halfW / 2;
     controls.target.set(0, (low + high) / 2, 0);
